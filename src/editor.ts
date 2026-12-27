@@ -12,7 +12,7 @@ const sbpl = StreamLanguage.define({
     // SBPL permits punctuation inside words, including prelude names like int64??.
     if (stream.match(/^[\p{L}_][\p{L}\p{N}_&?!$()@.+*/-]*/u)) {
       const word = stream.current()
-      if (/^(include|define|func|functype|struct|return|in|end|let|var|if|then|elif|else|while|do|break|continue|declare)$/.test(word)) return 'keyword'
+      if (/^(include|define|func|functype|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
       if (/^(int64|float64|char|any)$|^(ptr@|sizeof@)/.test(word)) return 'typeName'
       if (/^(dup|drop|swap|over|reach|print|argc|argv|envp|__syscall[0-6]__)$/.test(word)) return 'name.standard'
       return 'variableName'

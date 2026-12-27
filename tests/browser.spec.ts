@@ -89,7 +89,7 @@ test('default, shortcuts, examples, isolated input and local assets', async ({ p
     expect((await result(page)).stdout).toBe('25\n')
   }
   for (const [label, expected] of [
-    ['Recursion', '3628800\n'], ['Loops', '3\n2\n1\n0\n6\n0\n'],
+    ['Recursion', '3628800\n'], ['Loops', '3\n2\n1\n0\n6\n0\n0\n1\n2\n'],
     ['Structs', 'Area = 42\nBytes = 16\n'], ['Heap memory', '0\n91\n1\n'],
     ['Linear algebra', `det(A) = 165.0000000000
 

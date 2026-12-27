@@ -1,3 +1,4 @@
+; while repeats as long as its condition holds
 3 let n
 0 let total
 
@@ -8,3 +9,8 @@ end
 
 total print
 n print
+
+; for binds i to 0, 1 and 2, leaving out the upper bound
+for 0 3 i do
+    i print
+end

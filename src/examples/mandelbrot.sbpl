@@ -15,17 +15,15 @@ define SHADES " .:-=+*#%@"
 func escape_steps c ptr@Complex : int64 in
     var z Complex
 
-    0 let n
-    while n MAX_STEPS < do
+    for 0 MAX_STEPS n do
         z Complex.parts let x y
-        if x x * y y * + 4.0 > then break end
+        if x x * y y * + 4.0 > then n return end
 
         z z z c*
         z c z c+
-        n 1 + let n
     end
 
-    n
+    MAX_STEPS
 end
 
 func shade steps int64 : char in
@@ -34,18 +32,14 @@ end
 
 var c Complex
 
-0 let row
-while row HEIGHT < do
-    0 let col
-    while col WIDTH < do
+for 0 HEIGHT row do
+    for 0 WIDTH col do
         LEFT VIEW_WIDTH col float64 * WIDTH 1 - float64 / +
         TOP VIEW_HEIGHT row float64 * HEIGHT 1 - float64 / +
         c Complex.set
 
         c escape_steps shade putchar
-        col 1 + let col
     end
 
     '\n' putchar
-    row 1 + let row
 end

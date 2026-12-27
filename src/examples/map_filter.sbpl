@@ -7,30 +7,23 @@ func even? int64 : bool in 2 % 0 = end
 func map@A@B f ptr@Mapper@A@B src ptr@Array@A dest ptr@Array@B : in
     src ptr@any dest ptr@any != assert
     dest Array.clear
-    0 let i
-    while i src Array.len < do
-        dest src i Array.& ?? f () Array.push
-        i 1 + let i
+    for src Array.items x do
+        dest x f () Array.push
     end
 end
 
 func filter@T f ptr@Predicate@T src ptr@Array@T dest ptr@Array@T : in
     src dest != assert
     dest Array.clear
-    0 let i
-    while i src Array.len < do
-        src i Array.& ?? let x
+    for src Array.items x do
         if x f () then dest x Array.push end
-        i 1 + let i
     end
 end
 
 func print_ints xs ptr@Array@int64 : in
     "[ " prints
-    0 let i
-    while i xs Array.len < do
-        xs i Array.& ?? printi64 " " prints
-        i 1 + let i
+    for xs Array.items x do
+        x printi64 " " prints
     end
     "]" puts
 end
