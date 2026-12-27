@@ -1,0 +1,51 @@
+include "extras/complex.sbpl"
+
+define WIDTH 56
+define HEIGHT 23
+define MAX_STEPS 40
+
+define LEFT -2.1
+define TOP -1.2
+define VIEW_WIDTH 2.8
+define VIEW_HEIGHT 2.4
+
+define SHADES " .:-=+*#%@"
+
+; # of steps z = z^2 + c takes to leave the circle of radius 2
+func escape_steps c ptr@Complex : int64 in
+    var z Complex
+
+    0 let n
+    while n MAX_STEPS < do
+        z Complex.parts let x y
+        if x x * y y * + 4.0 > then break end
+
+        z z z c*
+        z c z c+
+        n 1 + let n
+    end
+
+    n
+end
+
+func shade steps int64 : char in
+    SHADES steps SHADES strlen 1 - * MAX_STEPS / char??
+end
+
+var c Complex
+
+0 let row
+while row HEIGHT < do
+    0 let col
+    while col WIDTH < do
+        LEFT VIEW_WIDTH col float64 * WIDTH 1 - float64 / +
+        TOP VIEW_HEIGHT row float64 * HEIGHT 1 - float64 / +
+        c Complex.set
+
+        c escape_steps shade putchar
+        col 1 + let col
+    end
+
+    '\n' putchar
+    row 1 + let row
+end

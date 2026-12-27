@@ -7,6 +7,7 @@ import structs from './examples/structs.sbpl?raw'
 import heap from './examples/heap.sbpl?raw'
 import mapFilter from './examples/map_filter.sbpl?raw'
 import linalg from './examples/linalg.sbpl?raw'
+import mandelbrot from './examples/mandelbrot.sbpl?raw'
 
 const square = `include "stdio.sbpl"
 
@@ -24,6 +25,7 @@ const examples = {
   'Heap memory': heap,
   'Map and filter': mapFilter,
   'Linear algebra': linalg,
+  Mandelbrot: mandelbrot,
 }
 
 const select = document.querySelector<HTMLSelectElement>('#examples')!
