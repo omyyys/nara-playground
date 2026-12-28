@@ -1,15 +1,15 @@
 include "extras/complex.sbpl"
 
-define WIDTH 56
-define HEIGHT 23
-define MAX_STEPS 40
+const WIDTH 56
+const HEIGHT 23
+const MAX_STEPS 40
 
-define LEFT -2.1
-define TOP -1.2
-define VIEW_WIDTH 2.8
-define VIEW_HEIGHT 2.4
+const LEFT -2.1
+const TOP -1.2
+const VIEW_WIDTH 2.8
+const VIEW_HEIGHT 2.4
 
-define SHADES " .:-=+*#%@"
+const SHADES " .:-=+*#%@"
 
 ; # of steps z = z^2 + c takes to leave the circle of radius 2
 func escape_steps c ptr@Complex : int64 in

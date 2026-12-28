@@ -3,21 +3,41 @@ import { HighlightStyle, StreamLanguage, indentUnit, syntaxHighlighting } from '
 import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 
+// Keep in step with sbplsbpl/editor/sbpl.vim.
 const sbpl = StreamLanguage.define({
-  token(stream) {
+  startState: () => ({ quote: '' }),
+  token(stream, state) {
+    if (stream.sol()) state.quote = ''
+    if (state.quote) {
+      if (stream.match(state.quote === '"' ? /^\\(?:[ntr0\\"]|x[\da-fA-F]{2})/ : /^\\[ntr0\\']/)) return 'escape'
+      if (stream.eat(state.quote)) state.quote = ''
+      else stream.match(/^[^"'\\]+|^\\?./)
+      return 'string'
+    }
     if (stream.eatSpace()) return null
     if (stream.match(/^;.*/)) return 'comment'
-    if (stream.match(/^"(?:\\.|[^"\\])*"?|^'(?:\\.|[^'\\])*'?/)) return 'string'
-    if (stream.match(/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/)) return 'number'
-    // SBPL permits punctuation inside words, including prelude names like int64??.
-    if (stream.match(/^[\p{L}_][\p{L}\p{N}_&?!$()@.+*/-]*/u)) {
+    if (stream.match(/^["']/)) {
+      state.quote = stream.current()
+      return 'string'
+    }
+    if (stream.match(/^-?0x[\da-fA-F]+|^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/)) return 'number'
+    if (stream.match(/^b(?:!=|[<>]=?|=)/)) return 'operator'
+    // SBPL permits punctuation inside words, including prelude names like int64??, and :: between names.
+    if (stream.match(/^[\p{L}_](?:[\p{L}\p{N}_&?!$()@.+*/-]|::(?=[\p{L}_]))*/u)) {
+      // Type arguments, as in Array@int64, are read as a separate token.
+      const args = /^(ptr|sizeof)@/.test(stream.current()) ? -1 : stream.current().indexOf('@')
+      if (args > 0) stream.backUp(stream.current().length - args)
       const word = stream.current()
-      if (/^(include|define|func|functype|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
-      if (/^(int64|float64|char|any)$|^(ptr@|sizeof@)/.test(word)) return 'typeName'
+      if (/^(include|define|const|namespace|func|functype|typealias|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
+      if (/^(u?int(8|16|32|64)|float64|char|ptr|string|bool|any)$|^(ptr@|sizeof@)|^sizeof\((u?int(8|16|32|64)|float64|ptr|char)\)$/.test(word)) return 'typeName'
       if (/^(dup|drop|swap|over|reach|print|argc|argv|envp|__syscall[0-6]__)$/.test(word)) return 'name.standard'
+      if (/^(true|false|NULL|STDIN|STDOUT|STDERR|SYS_[A-Z0-9_]+)$/.test(word)) return 'atom'
+      if (/^([bc][+*/-]|c\*s)$/.test(word)) return 'operator'
       return 'variableName'
     }
-    if (stream.match(/^\(\)|^[+*/%=!<>&|?~@:-]+/)) return 'operator'
+    if (stream.match(/^@[\p{L}_][\p{L}\p{N}_&?!$()+*/@:-]*/u)) return 'typeName'
+    if (stream.match(/^(?:\?\?|!!|\(\))/)) return 'name.standard'
+    if (stream.match(/^[+*/%=!<>&|^?~@:-]+/)) return 'operator'
     stream.next()
     return null
   },
@@ -27,7 +47,8 @@ const sbpl = StreamLanguage.define({
 const colors = HighlightStyle.define([
   { tag: tags.keyword, color: '#c5a1ff' },
   { tag: tags.string, color: '#a9d98e' },
-  { tag: tags.number, color: '#ffb575' },
+  { tag: tags.escape, color: '#f6cf86' },
+  { tag: [tags.number, tags.atom], color: '#ffb575' },
   { tag: tags.typeName, color: '#64d6cb' },
   { tag: tags.variableName, color: '#8cc7ff' },
   { tag: tags.standard(tags.name), color: '#f6cf86' },

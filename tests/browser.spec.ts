@@ -259,8 +259,8 @@ for (const [mode, group] of [
     const fixtures = readdirSync(dir).filter(file => file.endsWith('.sbpl'))
     expect(fixtures.length).toBeGreaterThan(0)
     for (const file of fixtures) {
-      // The editor accepts one file. The WASI suite runs the multi-file include fixture.
-      if (file === 'preprocess.sbpl') continue
+      // The editor accepts one file. The WASI suite runs the multi-file include fixtures.
+      if (['preprocess.sbpl', 'namespaces.sbpl'].includes(file)) continue
       await test.step(file, async () => {
         const path = dir + '/' + file
         const source = file === 'rule110.sbpl' ? 'sbplsbpl/examples/rule110.sbpl' : path
