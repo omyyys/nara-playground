@@ -1,13 +1,35 @@
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore } from '@codemirror/commands'
-import { HighlightStyle, StreamLanguage, indentUnit, syntaxHighlighting } from '@codemirror/language'
+import { HighlightStyle, StreamLanguage, StringStream, indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
 
+type State = { quote: string, nameEnd: number, nameStyle: string }
+
+// Reads up to the next :: of a name that ends at state.nameEnd, or the :: itself.
+function namePart(stream: StringStream, state: State) {
+  if (stream.match('::')) return 'operator'
+  const separator = stream.string.indexOf('::', stream.pos)
+  stream.pos = separator < 0 ? state.nameEnd : Math.min(separator, state.nameEnd)
+  return state.nameStyle
+}
+
+// Splits the name just matched, so that each :: gets its own color.
+function splitName(stream: StringStream, state: State, style: string) {
+  state.nameEnd = stream.pos
+  state.nameStyle = style
+  stream.pos = stream.start
+  return namePart(stream, state)
+}
+
 // Keep in step with sbplsbpl/editor/sbpl.vim.
-const sbpl = StreamLanguage.define({
-  startState: () => ({ quote: '' }),
+const sbpl = StreamLanguage.define<State>({
+  startState: () => ({ quote: '', nameEnd: 0, nameStyle: '' }),
   token(stream, state) {
-    if (stream.sol()) state.quote = ''
+    if (stream.sol()) {
+      state.quote = ''
+      state.nameEnd = 0
+    }
+    if (stream.pos < state.nameEnd) return namePart(stream, state)
     if (state.quote) {
       if (stream.match(state.quote === '"' ? /^\\(?:[ntr0\\"]|x[\da-fA-F]{2})/ : /^\\[ntr0\\']/)) return 'escape'
       if (stream.eat(state.quote)) state.quote = ''
@@ -28,14 +50,14 @@ const sbpl = StreamLanguage.define({
       const args = /^(ptr|sizeof)@/.test(stream.current()) ? -1 : stream.current().indexOf('@')
       if (args > 0) stream.backUp(stream.current().length - args)
       const word = stream.current()
-      if (/^(include|define|const|namespace|func|functype|typealias|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
-      if (/^(u?int(8|16|32|64)|float64|char|ptr|string|bool|any)$|^(ptr@|sizeof@)|^sizeof\((u?int(8|16|32|64)|float64|ptr|char)\)$/.test(word)) return 'typeName'
+      if (/^(include|define|const|namespace|private|func|functype|typealias|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
+      if (/^(u?int(8|16|32|64)|float64|char|ptr|string|bool|any)$|^(ptr@|sizeof@)|^sizeof\((u?int(8|16|32|64)|float64|ptr|char)\)$/.test(word)) return splitName(stream, state, 'typeName')
       if (/^(dup|drop|swap|over|reach|print|argc|argv|envp|__syscall[0-6]__)$/.test(word)) return 'name.standard'
       if (/^(true|false|NULL|STDIN|STDOUT|STDERR|SYS_[A-Z0-9_]+)$/.test(word)) return 'atom'
       if (/^([bc][+*/-]|c\*s)$/.test(word)) return 'operator'
-      return 'variableName'
+      return splitName(stream, state, 'variableName')
     }
-    if (stream.match(/^@[\p{L}_][\p{L}\p{N}_&?!$()+*/@:-]*/u)) return 'typeName'
+    if (stream.match(/^@[\p{L}_][\p{L}\p{N}_&?!$()+*/@:-]*/u)) return splitName(stream, state, 'typeName')
     if (stream.match(/^(?:\?\?|!!|\(\))/)) return 'name.standard'
     if (stream.match(/^[+*/%=!<>&|^?~@:-]+/)) return 'operator'
     stream.next()
