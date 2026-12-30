@@ -1,15 +1,15 @@
 import { createEditor } from './editor'
 import type { Mode } from './protocol'
 import { createRunner } from './runner'
-import recursion from './examples/recursion.sbpl?raw'
-import loops from './examples/loops.sbpl?raw'
-import structs from './examples/structs.sbpl?raw'
-import heap from './examples/heap.sbpl?raw'
-import mapFilter from './examples/map_filter.sbpl?raw'
-import linalg from './examples/linalg.sbpl?raw'
-import mandelbrot from './examples/mandelbrot.sbpl?raw'
+import recursion from './examples/recursion.nara?raw'
+import loops from './examples/loops.nara?raw'
+import structs from './examples/structs.nara?raw'
+import heap from './examples/heap.nara?raw'
+import mapFilter from './examples/map_filter.nara?raw'
+import linalg from './examples/linalg.nara?raw'
+import mandelbrot from './examples/mandelbrot.nara?raw'
 
-const square = `include "stdio.sbpl"
+const square = `include "stdio.nara"
 
 func square int64 : int64 in
     dup *
@@ -43,7 +43,7 @@ const compiled = document.querySelector('#compiled')!
 const detail = document.querySelector('#detail')!
 const stdout = document.querySelector('#stdout')!
 const stderr = document.querySelector('#stderr')!
-const draft = 'sbpl.source'
+const draft = 'nara.source'
 
 let initial = square
 try {

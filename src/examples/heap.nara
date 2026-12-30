@@ -1,5 +1,5 @@
-include "stdio.sbpl"
-include "malloc.sbpl"
+include "stdio.nara"
+include "malloc.nara"
 
 declare slots ptr@any 2
 

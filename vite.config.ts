@@ -1,16 +1,16 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
-const publicDir = 'public/sbplsbpl'
-if (['sbpl.wasm', 'compiler.wasm', 'std/stdio.sbpl'].some(path => !existsSync(publicDir + '/' + path))) {
-  throw new Error('Missing sbplsbpl assets. Run ./build-wasm.sh before starting Vite.')
+const publicDir = 'public/nara'
+if (['nara.wasm', 'compiler.wasm', 'std/stdio.nara'].some(path => !existsSync(publicDir + '/' + path))) {
+  throw new Error('Missing Nara assets. Run ./build-wasm.sh before starting Vite.')
 }
 
 const library = readdirSync(publicDir + '/std', { recursive: true, encoding: 'utf8' })
-  .filter(path => path.endsWith('.sbpl'))
+  .filter(path => path.endsWith('.nara'))
 
 export default defineConfig({
-  base: '/sbpl-playground/',
+  base: '/nara-playground/',
   publicDir,
   worker: { format: 'es' },
   define: { __STDLIB__: JSON.stringify(library) },

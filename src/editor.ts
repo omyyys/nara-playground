@@ -21,8 +21,8 @@ function splitName(stream: StringStream, state: State, style: string) {
   return namePart(stream, state)
 }
 
-// Keep in step with sbplsbpl/editor/sbpl.vim.
-const sbpl = StreamLanguage.define<State>({
+// Keep in step with nara/editor/nara.vim.
+const nara = StreamLanguage.define<State>({
   startState: () => ({ quote: '', nameEnd: 0, nameStyle: '' }),
   token(stream, state) {
     if (stream.sol()) {
@@ -44,7 +44,7 @@ const sbpl = StreamLanguage.define<State>({
     }
     if (stream.match(/^-?0x[\da-fA-F]+|^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/)) return 'number'
     if (stream.match(/^b(?:!=|[<>]=?|=)/)) return 'operator'
-    // SBPL permits punctuation inside words, including prelude names like int64??, and :: between names.
+    // Nara permits punctuation inside words, including prelude names like int64??, and :: between names.
     if (stream.match(/^[\p{L}_](?:[\p{L}\p{N}_&?!$()@.+*/-]|::(?=[\p{L}_]))*/u)) {
       // Type arguments, as in Array@int64, are read as a separate token.
       const args = /^(ptr|sizeof)@/.test(stream.current()) ? -1 : stream.current().indexOf('@')
@@ -99,9 +99,9 @@ export function createEditor(parent: HTMLElement, doc: string, onEdit: (text: st
         },
         ...defaultKeymap, ...historyKeymap,
       ]),
-      sbpl, syntaxHighlighting(colors),
+      nara, syntaxHighlighting(colors),
       EditorView.theme({}, { dark: true }),
-      EditorView.contentAttributes.of({ 'aria-label': 'SBPL source' }),
+      EditorView.contentAttributes.of({ 'aria-label': 'Nara source' }),
       EditorView.updateListener.of(update => {
         if (update.docChanged) onEdit(update.state.doc.toString())
         if (update.selectionSet || update.docChanged) {
