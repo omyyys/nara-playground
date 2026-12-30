@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SBPL playground</title>
+  <title>Nara playground</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <header>
-    <h1>SBPL playground</h1>
+    <h1>Nara playground</h1>
     <select id="examples" aria-label="Examples"><option value="" disabled hidden>Custom</option></select>
     <div class="modes" role="group" aria-label="Execution mode">
       <button id="compiler" aria-pressed="false" aria-label="Compiler" aria-describedby="compiler-help">
         Compiler
-        <small id="compiler-help">Compile SBPL source to WASM</small>
+        <small id="compiler-help">Compile Nara source to WASM</small>
       </button>
       <button id="interpreter" aria-pressed="true" aria-label="Interpreter" aria-describedby="interpreter-help">
         Interpreter
-        <small id="interpreter-help">Run through the SBPL interpreter</small>
+        <small id="interpreter-help">Run through the Nara interpreter</small>
       </button>
     </div>
     <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ctrl+Enter or Cmd+Enter">Run</button>
     <button id="stop" disabled>Stop</button>
     <button id="info">Runtime limits</button>
-    <a href="https://github.com/omyyys/sbplsbpl" target="_blank" rel="noopener">
+    <a href="https://github.com/omyyys/nara" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
       GitHub
     </a>
@@ -32,7 +32,7 @@
   <main>
     <section class="source">
       <div class="bar">
-        <h2>main.sbpl</h2>
+        <h2>main.nara</h2>
         <span id="saved" role="status"></span>
         <span id="position">Ln 1, Col 1</span>
         <button id="copy" aria-label="Copy source">Copy</button>
@@ -65,7 +65,7 @@
   </main>
   <dialog aria-label="Runtime limits">
     <h2>Runtime limits</h2>
-    <p>Each run starts fresh with your code, stdin and the sbplsbpl standard library. Only the source draft is saved locally.</p>
+    <p>Each run starts fresh with your code, stdin and the Nara standard library. Only the source draft is saved locally.</p>
     <p>Source and stdin can each use 256 KiB. Output is limited to 1 MiB across stdout and stderr.</p>
     <p>Startup allows 30 seconds. Compilation and execution each allow 5 seconds. The interpreter also limits execution to 10 million steps and 1,024 nested calls.</p>
     <p>Compiler mode builds and runs WebAssembly in your browser. Compilation time includes assembly and module setup. Execution time starts when the program runs.</p>

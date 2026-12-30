@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 const read = (file: string) => readFileSync(file, 'utf8')
-const stdio = 'include "stdio.sbpl"\n'
+const stdio = 'include "stdio.nara"\n'
 const duration = /^\d+\.\d+ (ms|s)$/
 
 test.beforeEach(async ({ page }) => {
@@ -80,7 +80,7 @@ test('default, shortcuts, examples, isolated input and local assets', async ({ p
     requests.push(req.url())
   })
   await page.reload()
-  await expect(page.locator('header a')).toHaveAttribute('href', 'https://github.com/omyyys/sbplsbpl')
+  await expect(page.locator('header a')).toHaveAttribute('href', 'https://github.com/omyyys/nara')
   await page.click('#run')
   expect(await result(page)).toEqual({ stdout: '25\n', stderr: '' })
   await expect(page.getByRole('timer')).toHaveText(duration)
@@ -134,12 +134,12 @@ STDOUT buffer count sys_write drop`
   expect((await execute(page, stdio + 'var c char\n0 c 1 sys_read print')).stdout).toBe('0\n')
   expect((await execute(page, stdio + `"abc" 0 'Z' char$$ "abc" puts`)).stdout).toBe('Zbc\n')
   expect((await execute(page, stdio + '"abc" puts')).stdout).toBe('abc\n')
-  expect((await execute(page, 'include "https://example.invalid/private.sbpl"', 1)).stderr).toContain('include file not found')
+  expect((await execute(page, 'include "https://example.invalid/private.nara"', 1)).stderr).toContain('include file not found')
   expect(requests.every(url => url.startsWith(baseURL!) &&
-    /^(index\.html|assets\/[\w-]+\.(js|css)|sbpl\.wasm|std\/(?:\w+\/)*\w+\.sbpl)?$/.test(url.slice(baseURL!.length)))).toBe(true)
-  expect(requests.filter(url => url.endsWith('.wasm'))).toEqual([baseURL + 'sbpl.wasm'])
-  expect(requests.filter(url => url.endsWith('.sbpl')).sort()).toEqual(
-    readdirSync('sbplsbpl/std', { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.sbpl'))
+    /^(index\.html|assets\/[\w-]+\.(js|css)|nara\.wasm|std\/(?:\w+\/)*\w+\.nara)?$/.test(url.slice(baseURL!.length)))).toBe(true)
+  expect(requests.filter(url => url.endsWith('.wasm'))).toEqual([baseURL + 'nara.wasm'])
+  expect(requests.filter(url => url.endsWith('.nara')).sort()).toEqual(
+    readdirSync('nara/std', { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.nara'))
       .sort().map(name => baseURL + 'std/' + name))
 })
 
@@ -216,7 +216,7 @@ test('compiler runs Wasm with separate timings and switches back to the interpre
   await page.selectOption('#examples', { label: 'Square' })
   await page.click('#run')
   expect((await result(page)).stdout).toBe('25\n')
-  expect(modules).toEqual([baseURL + 'compiler.wasm', baseURL + 'sbpl.wasm'])
+  expect(modules).toEqual([baseURL + 'compiler.wasm', baseURL + 'nara.wasm'])
 })
 
 test('compiler diagnostics, Wasm traps and isolated program streams', async ({ page }) => {
@@ -225,7 +225,7 @@ test('compiler diagnostics, Wasm traps and isolated program streams', async ({ p
   const execution = page.getByRole('timer', { name: 'Execution time' })
   const invalid = await execute(page, '42 print 3 +', 1)
   expect(invalid.stdout).toBe('')
-  expect(invalid.stderr).toContain('main.sbpl:1:12: type error:')
+  expect(invalid.stderr).toContain('main.nara:1:12: type error:')
   await expect(compilation).toHaveText(duration)
   await expect(execution).toHaveText('—')
 
@@ -236,9 +236,9 @@ test('compiler diagnostics, Wasm traps and isolated program streams', async ({ p
   await expect(compilation).toHaveText(duration)
   await expect(execution).toHaveText(duration)
 
-  const program = stdio + 'argc print argv ?? puts "main.sbpl" fopenr print getchar putchar "err" eprints 7 exit'
+  const program = stdio + 'argc print argv ?? puts "main.nara" fopenr print getchar putchar "err" eprints 7 exit'
   await page.fill('#stdin', 'Z')
-  expect(await execute(page, program, 7)).toEqual({ stdout: '1\nmain.sbpl\n-9\nZ', stderr: 'err' })
+  expect(await execute(page, program, 7)).toEqual({ stdout: '1\nmain.nara\n-9\nZ', stderr: 'err' })
   await page.fill('#stdin', 'Q')
   expect((await execute(page, stdio + 'getchar putchar')).stdout).toBe('Q')
 })
@@ -254,20 +254,20 @@ for (const [mode, group] of [
   test(mode + ' pinned fixtures — ' + group, async ({ page }) => {
     test.setTimeout(90000)
     await page.click('#' + mode)
-    const dir = 'sbplsbpl/tests/' + group
+    const dir = 'nara/tests/' + group
     const errors = group.startsWith('errors/')
-    const fixtures = readdirSync(dir).filter(file => file.endsWith('.sbpl'))
+    const fixtures = readdirSync(dir).filter(file => file.endsWith('.nara'))
     expect(fixtures.length).toBeGreaterThan(0)
     for (const file of fixtures) {
       // The editor accepts one file. The WASI suite runs the multi-file include fixtures.
-      if (['preprocess.sbpl', 'namespaces.sbpl', 'private.sbpl'].includes(file)) continue
+      if (['preprocess.nara', 'namespaces.nara', 'private.nara'].includes(file)) continue
       await test.step(file, async () => {
         const path = dir + '/' + file
-        const source = file === 'rule110.sbpl' ? 'sbplsbpl/examples/rule110.sbpl' : path
+        const source = file === 'rule110.nara' ? 'nara/examples/rule110.nara' : path
         const actual = await execute(page, read(source), errors ? 1 : 0)
-        const output = path.replace(/\.sbpl$/, '.txt')
+        const output = path.replace(/\.nara$/, '.txt')
         const stderr = errors
-          ? 'main.sbpl:' + read(path.replace(/\.sbpl$/, '.err')).replaceAll(file + ':', 'main.sbpl:')
+          ? 'main.nara:' + read(path.replace(/\.nara$/, '.err')).replaceAll(file + ':', 'main.nara:')
           : ''
         expect(actual).toEqual({ stdout: errors && !existsSync(output) ? '' : read(output), stderr })
       })
@@ -355,13 +355,13 @@ test('execution and startup deadlines', async ({ page }) => {
       schedule(fn, ms === 5000 ? 100 : ms === 30000 ? 2000 : ms, ...args)) as typeof window.setTimeout
   })
   await page.reload()
-  await page.route('**/sbpl.wasm', () => {})
+  await page.route('**/nara.wasm', () => {})
   await page.click('#run')
   await expect(page.locator('#examples')).toBeDisabled()
   await expect(page.locator('#detail')).toContainText('Startup timed out')
   await expect(page.getByRole('timer')).toHaveText('—')
   await expect(page.locator('#examples')).toBeEnabled()
-  await page.unroute('**/sbpl.wasm')
+  await page.unroute('**/nara.wasm')
   await edit(page, 'while 1 do end')
   await page.click('#run')
   await expect(page.locator('#detail')).toContainText('Execution timed out')
@@ -389,10 +389,10 @@ test('combined output cap and UTF-8 input limits', async ({ page }) => {
 })
 
 test('missing library and recovery', async ({ page }) => {
-  await page.route('**/std/math.sbpl', route => route.fulfill({ status: 404 }))
+  await page.route('**/std/math.nara', route => route.fulfill({ status: 404 }))
   await page.click('#run')
-  await expect(page.locator('#detail')).toContainText('math.sbpl (HTTP 404)')
-  await page.unroute('**/std/math.sbpl')
+  await expect(page.locator('#detail')).toContainText('math.nara (HTTP 404)')
+  await page.unroute('**/std/math.nara')
   await page.click('#run')
   expect((await result(page)).stdout).toBe('25\n')
 })

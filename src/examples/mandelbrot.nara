@@ -1,4 +1,4 @@
-include "extras/complex.sbpl"
+include "extras/complex.nara"
 
 const WIDTH 56
 const HEIGHT 23

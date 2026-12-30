@@ -1,9 +1,9 @@
-include "array.sbpl"
+include "array.nara"
 
 func square int64 : int64 in dup * end
 func even? int64 : bool in 2 % 0 = end
 
-; array.sbpl declares the generic function types Mapper@A@B and Predicate@T
+; array.nara declares the generic function types Mapper@A@B and Predicate@T
 func map@A@B f ptr@Mapper@A@B src ptr@Array@A dest ptr@Array@B : in
     src ptr@any dest ptr@any != assert
     dest Array.clear

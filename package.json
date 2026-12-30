@@ -1,9 +1,9 @@
 {
-  "name": "sbpl-playground",
+  "name": "nara-playground",
   "private": true,
   "type": "module",
   "scripts": {
-    "update:sbplsbpl": "./update-sbplsbpl.sh",
+    "update:nara": "./update-nara.sh",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "vite build",

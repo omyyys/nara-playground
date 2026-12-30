@@ -17,7 +17,7 @@ function load(base: string, mode: Mode) {
     if (!response.ok) throw new Error(`${path} (HTTP ${response.status})`)
     return response.arrayBuffer()
   }
-  const path = mode === 'compiler' ? 'compiler.wasm' : 'sbpl.wasm'
+  const path = mode === 'compiler' ? 'compiler.wasm' : 'nara.wasm'
   modules[mode] ??= fetchBytes(path).then(bytes => WebAssembly.compile(bytes))
   library ??= Promise.all(__STDLIB__.map(async name => ({ name, bytes: await fetchBytes('std/' + name) })))
   if (mode === 'interpreter') return Promise.all([modules[mode], library])
@@ -99,11 +99,11 @@ self.onmessage = async ({ data }: MessageEvent<Run>) => {
   try {
     const [module, files, tool] = await load(base, mode)
     const root = new PreopenDirectory('.', new Map<string, File | Directory>([
-      ['main.sbpl', new File(encoder.encode(source))],
+      ['main.nara', new File(encoder.encode(source))],
       ['std', standardLibrary(files)],
     ]))
     const input = new OpenFile(new File(encoder.encode(stdin)))
-    const args = ['sbpl', 'main.sbpl']
+    const args = ['nara', 'main.nara']
     let run
     let compileMs
     if (tool) {
@@ -121,7 +121,7 @@ self.onmessage = async ({ data }: MessageEvent<Run>) => {
       if (code !== 0) throw new Error('Exit code ' + code)
       const program = await assemble(tool, text)
       // Give the generated program only its own arguments and standard streams.
-      run = await command(program, new WASI(['main.sbpl'], [], [input, io.stdout, io.stderr], { debug: false }))
+      run = await command(program, new WASI(['main.nara'], [], [input, io.stdout, io.stderr], { debug: false }))
       compileMs = performance.now() - started
     } else {
       run = await command(module, new WASI(args, [], [input, io.stdout, io.stderr, root], { debug: false }))
