@@ -2,12 +2,32 @@
 
 A browser playground for [Nara](https://github.com/omyyys/nara). Try it at <https://omyyys.github.io/nara-playground/>.
 
-Programs run entirely in the browser, in a Web Worker, in one of two modes:
+All three modes run entirely in your browser in a Web Worker.
 
-- **Interpreter** runs the source directly with `nara.wasm`.
 - **Compiler** turns the source into WebAssembly text with `compiler.wasm`, assembles it with wabt, and runs the result.
+- **Interpreter** runs the source directly with `nara.wasm`.
+- **[narai](#try-narai)** opens an interactive Nara console (REPL) with a live stack view.
 
-Compilation and execution are each limited to 5 seconds, and output to 1 MiB.
+Compilation and execution each have a 5-second limit. Each run or REPL submission can write up to 1 MiB of output. The stack listing has a separate 1 MiB limit.
+
+## Try narai
+
+Select **narai** and press **Enter** after each expression. Watch the **Stack** pane as the first line pushes two integers, the second replaces them with their sum, and the third prints the result and empties the stack.
+
+```text
+narai> 10 20
+narai> +
+narai> print
+30
+```
+
+The stack, bindings, definitions and memory carry over between submissions, even when you switch modes. If a submission fails or you press **Stop**, the previous state stays intact. Reloading the page ends the session.
+
+- Use **↑** and **↓** to recall input and **Shift+Enter** to insert a new line.
+- Try `:type EXPR` to check stack types without running an expression, `:info NAME` to inspect a definition, or `:help` to list commands.
+- **Clear** erases the transcript. The `:clear` command empties the stack while keeping definitions. **Reset** starts a fresh session.
+
+The prompt reserves stdin. You can include standard library modules with `include "stdio.nara"`. The browser REPL has no `:load` or `:reload` commands.
 
 ## Develop
 
