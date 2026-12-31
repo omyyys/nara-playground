@@ -1,5 +1,6 @@
 import { createEditor } from './editor'
 import type { Mode } from './protocol'
+import { createRepl } from './repl'
 import { createRunner } from './runner'
 import recursion from './examples/recursion.nara?raw'
 import loops from './examples/loops.nara?raw'
@@ -29,10 +30,12 @@ const examples = {
 }
 
 const select = document.querySelector<HTMLSelectElement>('#examples')!
-const stdin = document.querySelector('textarea')!
+const stdin = document.querySelector<HTMLTextAreaElement>('#stdin')!
 const run = document.querySelector<HTMLButtonElement>('#run')!
 const interpreter = document.querySelector<HTMLButtonElement>('#interpreter')!
 const compiler = document.querySelector<HTMLButtonElement>('#compiler')!
+const narai = document.querySelector<HTMLButtonElement>('#narai')!
+const resetSession = document.querySelector<HTMLButtonElement>('#reset')!
 const stop = document.querySelector<HTMLButtonElement>('#stop')!
 const clear = document.querySelector<HTMLButtonElement>('#clear')!
 const saved = document.querySelector('#saved')!
@@ -85,15 +88,22 @@ let mode: Mode = 'interpreter'
 
 function setMode(next: Mode) {
   if (mode === next) return
-  mode = next
+  const interactive = next === 'narai'
+  document.body.dataset.mode = mode = next
+  select.hidden = run.hidden = interactive
+  resetSession.hidden = !interactive
+  narai.ariaPressed = String(interactive)
   interpreter.ariaPressed = String(mode === 'interpreter')
   compiler.ariaPressed = String(mode === 'compiler')
   compilation.hidden = mode !== 'compiler'
   reset()
+  if (interactive) repl.focus()
+  else editor.requestMeasure()
 }
 
 interpreter.onclick = () => setMode('interpreter')
 compiler.onclick = () => setMode('compiler')
+narai.onclick = () => setMode('narai')
 
 function reset() {
   stdout.textContent = stderr.textContent = detail.textContent = ''
@@ -110,6 +120,12 @@ function showTime(ms: number) {
 }
 
 const runner = createRunner((state, message, elapsedMs) => {
+  const busy = state === 'Loading' || state === 'Compiling' || state === 'Running'
+  interpreter.disabled = compiler.disabled = narai.disabled = busy
+  run.disabled = select.disabled = clear.disabled = resetSession.disabled = busy
+  stop.disabled = !busy
+  document.body.dataset.state = state
+  if (mode === 'narai') return repl.status(state, busy, message)
   if (ticker !== undefined) {
     clearInterval(ticker)
     ticker = undefined
@@ -122,19 +138,20 @@ const runner = createRunner((state, message, elapsedMs) => {
     showTime(0)
     ticker = window.setInterval(() => showTime(performance.now() - started), 50)
   }
-  const busy = state === 'Loading' || state === 'Compiling' || state === 'Running'
-  interpreter.disabled = compiler.disabled = run.disabled = select.disabled = clear.disabled = busy
-  stop.disabled = !busy
-  status.textContent = document.body.dataset.state = state
+  status.textContent = state
   const silent = state === 'Completed' && !stdout.textContent && !stderr.textContent
   detail.textContent = silent ? 'No output · ' + message : message ?? ''
 }, (out, err) => {
+  if (mode === 'narai') return repl.output(out, err)
   if (out) stdout.append(out)
   if (err) stderr.append(err)
-})
+}, stack => repl.showStack(stack))
+
+const repl = createRepl(runner, () => setMode('interpreter'))
+resetSession.onclick = repl.reset
 
 function start() {
-  if (run.disabled) return
+  if (run.disabled || mode === 'narai') return
   reset()
   runner.run(mode, editor.state.doc.toString(), stdin.value)
 }

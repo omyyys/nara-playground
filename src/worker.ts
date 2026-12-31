@@ -1,4 +1,5 @@
 import { ConsoleStdout, Directory, File, OpenFile, PreopenDirectory, WASI } from '@bjorn3/browser_wasi_shim'
+import { submission } from './session'
 import type wabt from 'wabt'
 import type { Mode, Reply, Run } from './protocol'
 
@@ -17,10 +18,10 @@ function load(base: string, mode: Mode) {
     if (!response.ok) throw new Error(`${path} (HTTP ${response.status})`)
     return response.arrayBuffer()
   }
-  const path = mode === 'compiler' ? 'compiler.wasm' : 'nara.wasm'
+  const path = mode === 'interpreter' ? 'nara.wasm' : mode + '.wasm'
   modules[mode] ??= fetchBytes(path).then(bytes => WebAssembly.compile(bytes))
   library ??= Promise.all(__STDLIB__.map(async name => ({ name, bytes: await fetchBytes('std/' + name) })))
-  if (mode === 'interpreter') return Promise.all([modules[mode], library])
+  if (mode !== 'compiler') return Promise.all([modules[mode], library])
   assembler ??= import('wabt').then(module => module.default())
   return Promise.all([modules[mode], library, assembler])
 }
@@ -78,7 +79,7 @@ function output(id: number) {
 
 async function command(module: WebAssembly.Module, wasi: WASI) {
   const instance = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi.wasiImport })
-  return () => wasi.start(instance as Parameters<WASI['start']>[0])
+  return () => ({ code: wasi.start(instance as Parameters<WASI['start']>[0]) })
 }
 
 function assemble(tool: Awaited<ReturnType<typeof wabt>>, text: string) {
@@ -98,15 +99,16 @@ self.onmessage = async ({ data }: MessageEvent<Run>) => {
   let result: Reply
   try {
     const [module, files, tool] = await load(base, mode)
-    const root = new PreopenDirectory('.', new Map<string, File | Directory>([
-      ['main.nara', new File(encoder.encode(source))],
-      ['std', standardLibrary(files)],
-    ]))
-    const input = new OpenFile(new File(encoder.encode(stdin)))
+    const entries = new Map<string, File | Directory>([['std', standardLibrary(files)]])
+    if (mode !== 'narai') entries.set('main.nara', new File(encoder.encode(source)))
+    const root = new PreopenDirectory('.', entries)
+    const input = new OpenFile(new File(encoder.encode(mode === 'narai' ? source : stdin)))
     const args = ['nara', 'main.nara']
     let run
     let compileMs
-    if (tool) {
+    if (mode === 'narai') {
+      run = await submission(module, data, input, io.stdout, io.stderr, root)
+    } else if (tool) {
       // Compiler stdout is WAT, kept separate from program output and its byte budget.
       let text = ''
       const decoder = new TextDecoder()
@@ -117,7 +119,7 @@ self.onmessage = async ({ data }: MessageEvent<Run>) => {
       phase = 'Compilation failed'
       send({ id, type: 'compiling' })
       started = performance.now()
-      const code = compile()
+      const { code } = compile()
       if (code !== 0) throw new Error('Exit code ' + code)
       const program = await assemble(tool, text)
       // Give the generated program only its own arguments and standard streams.
@@ -129,8 +131,8 @@ self.onmessage = async ({ data }: MessageEvent<Run>) => {
     phase = 'Execution failed'
     send({ id, type: 'running', compileMs })
     started = performance.now()
-    const code = run()
-    result = { id, type: 'exit', code, elapsedMs: performance.now() - started }
+    const outcome = run()
+    result = { id, type: 'exit', ...outcome, elapsedMs: performance.now() - started }
   } catch (error) {
     const elapsedMs = started === undefined ? undefined : performance.now() - started
     if (error instanceof WebAssembly.RuntimeError) phase += ' — WebAssembly trap'

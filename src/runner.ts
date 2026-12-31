@@ -1,20 +1,23 @@
-import type { Mode, Reply, Run } from './protocol'
+import type { Command, Mode, Reply, Run, Session } from './protocol'
 
 export type Status = 'Ready' | 'Loading' | 'Compiling' | 'Running' | 'Completed' | 'Stopped' | 'Error'
 
 export function createRunner(
   status: (state: Status, detail?: string, elapsedMs?: number) => void,
   output: (stdout: string, stderr: string) => void,
+  showStack: (stack: string) => void,
 ) {
+  // Keep the last good snapshot outside the worker so Stop and timeout are reversible.
+  let session: Session | undefined
   let worker: Worker | undefined
   let timer: number
   let sequence = 0
   let active = 0
 
-  function finish(state: Status, detail?: string, elapsedMs?: number) {
+  function finish(state: Status, detail?: string, elapsedMs?: number, terminate = true) {
     clearTimeout(timer)
     active = 0
-    if (state !== 'Completed') {
+    if (terminate) {
       worker?.terminate()
       worker = undefined
     }
@@ -42,14 +45,18 @@ export function createRunner(
         output(data.stdout, data.stderr)
         break
       case 'exit':
-        finish(data.code === 0 ? 'Completed' : 'Error', 'Exit code ' + data.code, data.elapsedMs)
+        if (data.session) {
+          session = data.session
+          showStack(session.stack)
+        }
+        finish(data.code === 0 ? 'Completed' : 'Error', 'Exit code ' + data.code, data.elapsedMs, false)
         break
       case 'failure':
         finish('Error', data.message, data.elapsedMs)
     }
   }
 
-  function run(mode: Mode, source: string, stdin: string) {
+  function run(mode: Mode, source: string, stdin: string, command?: Command) {
     if (active) return
     for (const [name, value] of Object.entries({ Source: source, Stdin: stdin })) {
       if (new TextEncoder().encode(value).length > 256 * 1024) {
@@ -70,11 +77,19 @@ export function createRunner(
       worker.onerror = failed
       worker.onmessageerror = failed
       const base = new URL(import.meta.env.BASE_URL, document.baseURI).href
-      worker.postMessage({ id: active, mode, base, source, stdin } satisfies Run)
+      worker.postMessage({
+        id: active, mode, base, source, stdin, command,
+        session: mode === 'narai' ? session : undefined,
+      } satisfies Run)
     } catch (error) {
       finish('Error', 'Worker failed — ' + String(error))
     }
   }
 
-  return { run, stop: () => finish('Stopped') }
+  function resetSession() {
+    session = undefined
+    showStack('[]')
+  }
+
+  return { run, resetSession, stop: () => finish('Stopped') }
 }

@@ -1,0 +1,46 @@
+include "frontend.nara"
+include "web_runtime.nara"
+include "narai/inspect.nara"
+
+const REPL_FILE "<narai>"
+var values Table@int64
+
+; The host supplies one submission on stdin. Guests can only write.
+func guest_fd? int64 : bool in STDOUT = end
+
+func guest_syscall number int64 args ptr@int64 arity int64 : int64 in
+    if number SYS_READ = then 0 EBADF - return end
+    if number SYS_EXIT = arity 1 = && then
+        "narai: guest exited with status " eprints args ?? prelude::WAIT_EXIT_MASK & eprint_int "" eputs
+    end
+    number args arity web_syscall
+end
+
+func submit command string : in
+    if command ":stack" streq? then inspect_stack 0 exit end
+    if command ":clear" streq? then global_types 0 !! inspect_stack return end
+
+    var lexer Lexer
+    lexer REPL_FILE STDIN read_source
+    if command ":info" streq? then lexer Lexer.data ?? inspect_name 0 exit end
+
+    program_size ?? global_types ?? type_depth let start depth
+    lexer check_source let finish
+    if command ":type" streq? then STDOUT global_types ?? fprint_types 0 exit end
+
+    start finish program values bindings depth interpret_stack let size
+    size global_types ?? type_depth = "runtime and type stack depths differ" assert_msg
+end
+
+if wasi_host ?? ! then
+    wasi_host true !!
+    silent true !!
+    0 reserve_lowering
+    REPL_FILE argc init_arguments
+end
+
+argv 1 + ?? submit
+; Only a completed submission reaches this private descriptor. From here
+; stdout carries narai's stack listing, separate from any guest output.
+4 "Y" 1 sys_write drop
+inspect_stack

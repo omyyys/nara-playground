@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
 const publicDir = 'public/nara'
-if (['nara.wasm', 'compiler.wasm', 'std/stdio.nara'].some(path => !existsSync(publicDir + '/' + path))) {
+if (['nara.wasm', 'compiler.wasm', 'narai.wasm', 'std/stdio.nara'].some(path => !existsSync(publicDir + '/' + path))) {
   throw new Error('Missing Nara assets. Run ./build-wasm.sh before starting Vite.')
 }
 

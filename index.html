@@ -14,15 +14,33 @@
     <div class="modes" role="group" aria-label="Execution mode">
       <button id="compiler" aria-pressed="false" aria-label="Compiler" aria-describedby="compiler-help">
         Compiler
-        <small id="compiler-help">Compile Nara source to WASM</small>
+        <small id="compiler-help">Compile to WebAssembly</small>
       </button>
       <button id="interpreter" aria-pressed="true" aria-label="Interpreter" aria-describedby="interpreter-help">
         Interpreter
-        <small id="interpreter-help">Run through the Nara interpreter</small>
+        <small id="interpreter-help">Run Nara source directly</small>
+      </button>
+      <button id="narai" aria-pressed="false" aria-label="narai" aria-describedby="narai-help">
+        narai
+        <small id="narai-help">Interactive REPL</small>
       </button>
     </div>
-    <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ctrl+Enter or Cmd+Enter">Run</button>
-    <button id="stop" disabled>Stop</button>
+    <div class="actions">
+      <button id="reset" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 2v4h4M2 6a6 6 0 1 1 .5 5"/>
+        </svg>
+        Reset
+      </button>
+      <button id="run" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ctrl+Enter or Cmd+Enter">
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 1.5 14 8 3 14.5Z"/></svg>
+        Run
+      </button>
+      <button id="stop" disabled>
+        <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="1.5"/></svg>
+        Stop
+      </button>
+    </div>
     <button id="info">Runtime limits</button>
     <a href="https://github.com/omyyys/nara" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
@@ -62,14 +80,40 @@
       <div class="bar"><h2><label for="stdin">Input (stdin)</label></h2></div>
       <textarea id="stdin" spellcheck="false"></textarea>
     </section>
+    <section class="repl">
+      <div class="bar">
+        <h2>Console</h2>
+        <span id="repl-status" role="status"></span>
+        <button id="clear-console" aria-label="Clear console">Clear</button>
+      </div>
+      <div id="terminal">
+        <div id="transcript" role="log"><pre class="welcome">Nara interactive REPL. Type :help for commands.</pre></div>
+        <div class="prompt">
+          <label for="expression">narai&gt;</label>
+          <textarea id="expression" rows="1" aria-label="Nara expression" spellcheck="false"
+            autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="send"></textarea>
+        </div>
+      </div>
+      <div class="hints">Enter to submit · Shift+Enter for a new line · ↑ ↓ for history</div>
+    </section>
+    <section class="stack">
+      <div class="bar"><h2>Stack</h2><span id="depth" role="status">Empty</span></div>
+      <div id="stack" tabindex="0">
+        <table aria-label="Data stack" hidden>
+          <thead><tr><th>#</th><th>Type</th><th>Value</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
   </main>
   <dialog aria-label="Runtime limits">
     <h2>Runtime limits</h2>
-    <p>Each run starts fresh with your code, stdin and the Nara standard library. Only the source draft is saved locally.</p>
+    <p>Compiler and Interpreter runs start fresh with your code, stdin and the Nara standard library. Only the source draft is saved locally.</p>
     <p>Source and stdin can each use 256 KiB. Output is limited to 1 MiB across stdout and stderr.</p>
     <p>Startup allows 30 seconds. Compilation and execution each allow 5 seconds. The interpreter also limits execution to 10 million steps and 1,024 nested calls.</p>
     <p>Compiler mode builds and runs WebAssembly in your browser. Compilation time includes assembly and module setup. Execution time starts when the program runs.</p>
-    <p>Both modes support stdin, stdout, stderr, heap allocation, time and exit. Sleep and process syscalls return −38. Opening a file returns −38 in the interpreter and −9 in compiled programs.</p>
+    <p>Compiler and Interpreter support stdin, stdout, stderr, heap allocation, time and exit. Sleep and process syscalls return −38. Opening a file returns −38 in the interpreter and −9 in compiled programs.</p>
+    <p>narai keeps the stack, definitions and memory until reset or page reload. Each submission has the same source, execution and output limits as the interpreter. The stack listing has its own 1 MiB limit. The prompt reserves stdin. Only standard library includes are available.</p>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <script type="module" src="/src/main.ts"></script>
