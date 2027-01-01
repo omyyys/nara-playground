@@ -1,7 +1,7 @@
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore } from '@codemirror/commands'
 import { HighlightStyle, StreamLanguage, StringStream, indentUnit, syntaxHighlighting } from '@codemirror/language'
 import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
-import { tags } from '@lezer/highlight'
+import { highlightCode, tags } from '@lezer/highlight'
 
 type State = { quote: string, nameEnd: number, nameStyle: string }
 
@@ -77,6 +77,26 @@ const colors = HighlightStyle.define([
   { tag: tags.operator, color: '#ff909e' },
   { tag: tags.comment, color: '#8e99a9', fontStyle: 'italic' },
 ])
+
+export function highlightExpression(target: HTMLElement, text: string, multiline: boolean) {
+  target.replaceChildren()
+  function append(value: string, classes: string) {
+    if (!classes) return target.append(value)
+    const span = document.createElement('span')
+    span.className = classes
+    span.textContent = value
+    target.append(span)
+  }
+
+  // Only :end and :cancel are commands inside a :begin block.
+  const command = /^(\s*)(:[a-z]+)(?=\s|$)/.exec(text)
+  if (command && (!multiline || /^:(end|cancel)$/.test(text.trim()))) {
+    target.append(command[1])
+    append(command[2], colors.style([tags.keyword])!)
+    text = text.slice(command[0].length)
+  }
+  highlightCode(text, nara.parser.parse(text), colors, append, () => target.append('\n'))
+}
 
 export function createEditor(parent: HTMLElement, doc: string, onEdit: (text: string) => void) {
   return new EditorView({

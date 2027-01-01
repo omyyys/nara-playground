@@ -90,8 +90,11 @@
         <div id="transcript" role="log"><pre class="welcome">Nara interactive REPL. Type :help for commands.</pre></div>
         <div class="prompt">
           <label for="expression">narai&gt;</label>
-          <textarea id="expression" rows="1" aria-label="Nara expression" spellcheck="false"
-            autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="send"></textarea>
+          <div class="expression">
+            <pre aria-hidden="true"></pre>
+            <textarea id="expression" rows="1" aria-label="Nara expression" spellcheck="false"
+              autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="send"></textarea>
+          </div>
         </div>
       </div>
       <div class="hints">Enter to submit · Shift+Enter for a new line · ↑ ↓ for history</div>

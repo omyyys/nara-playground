@@ -106,10 +106,14 @@ dialog h2 { font-weight: 600 }
 #terminal { padding: 12px 16px; cursor: text }
 .welcome { color: var(--muted); margin-bottom: 12px }
 #transcript .error { color: #ff969d }
-.prompt, #transcript span:not(.error) { color: #8cc7ff }
+.prompt label, .prefix { color: #8cc7ff }
 .prompt { display: flex; gap: 1ch; font: 15px/1.6 var(--mono) }
-#expression { padding: 0; color: #fff; font: inherit; outline: none; caret-color: white }
-#expression:focus { background: #202020 }
+.expression { position: relative; flex: 1; min-width: 0 }
+.expression:focus-within { background: #202020 }
+.expression pre { position: absolute; inset: 0; pointer-events: none; user-select: none }
+.expression pre, #expression { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden }
+#expression { position: relative; display: block; padding: 0; color: transparent; outline: none; caret-color: white }
+#expression::selection { background: #41669199; color: transparent }
 .hints { padding: 8px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line) }
 #stack table { width: 100%; border-collapse: collapse; font: 14px/1.6 var(--mono); text-align: left }
 #stack th, #stack td { padding: 6px 12px; border-bottom: 1px solid #2a2a2a; overflow-wrap: anywhere }

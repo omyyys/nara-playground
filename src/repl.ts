@@ -1,3 +1,4 @@
+import { highlightExpression } from './editor'
 import type { createRunner, Status } from './runner'
 
 const help = `:stack, :s     Show values and types
@@ -16,6 +17,7 @@ export function createRepl(runner: ReturnType<typeof createRunner>, quit: () => 
   const transcript = document.querySelector<HTMLElement>('#transcript')!
   const label = document.querySelector('.prompt label')!
   const input = document.querySelector<HTMLTextAreaElement>('#expression')!
+  const preview = document.querySelector<HTMLElement>('.expression pre')!
   const clear = document.querySelector<HTMLButtonElement>('#clear-console')!
   const state = document.querySelector('#repl-status')!
   const table = document.querySelector<HTMLTableElement>('#stack table')!
@@ -32,9 +34,14 @@ export function createRepl(runner: ReturnType<typeof createRunner>, quit: () => 
     terminal.scrollTop = terminal.scrollHeight
   }
 
+  function refresh() {
+    highlightExpression(preview, input.value, !!lines)
+    resize()
+  }
+
   function focus() {
     input.focus()
-    resize()
+    refresh()
   }
 
   function prompt(value = '') {
@@ -71,8 +78,10 @@ export function createRepl(runner: ReturnType<typeof createRunner>, quit: () => 
     position = history.length
     const echo = document.createElement('pre')
     const prefix = document.createElement('span')
+    prefix.className = 'prefix'
     prefix.textContent = label.textContent + ' '
-    echo.append(prefix, text)
+    echo.append(prefix)
+    while (preview.firstChild) echo.append(preview.firstChild)
     result = document.createElement('pre')
     transcript.append(echo, result)
     state.textContent = ''
@@ -106,7 +115,7 @@ export function createRepl(runner: ReturnType<typeof createRunner>, quit: () => 
   new ResizeObserver(() => {
     if (terminal.clientWidth) resize()
   }).observe(terminal)
-  input.oninput = resize
+  input.oninput = refresh
   input.onkeydown = event => {
     if (event.isComposing) return
     if (event.ctrlKey && event.key === 'c' && input.selectionStart === input.selectionEnd) {

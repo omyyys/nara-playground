@@ -31,6 +31,28 @@ for (const file of readdirSync(fixtures).filter(name => name.endsWith('.in'))) {
   })
 }
 
+test('highlights input, echoed code and recalled commands while keeping output plain', async ({ page }) => {
+  const input = page.locator('#expression')
+  const preview = page.locator('.expression pre')
+  const source = '  :type 42 dup +\n; <b>comment</b>'
+  await input.fill(source)
+  expect(await preview.textContent()).toBe(source)
+  await expect(preview.locator('span')).toHaveText([':type', '42', 'dup', '+', '; <b>comment</b>'])
+  await expect(preview.locator('span').first()).toHaveCSS('color', 'rgb(197, 161, 255)')
+  await expect(preview.locator('span').last()).toHaveCSS('font-style', 'italic')
+  await input.press('Enter')
+  await expect(preview).toBeEmpty()
+  const echo = page.locator('#transcript pre').nth(1)
+  expect(await echo.textContent()).toBe('narai> ' + source)
+  await expect(echo.getByText('42', { exact: true })).toHaveCSS('color', 'rgb(255, 181, 117)')
+  await expect(page.locator('#transcript pre').last()).toHaveText('[int64]')
+  await expect(page.locator('#transcript pre').last().locator('span')).toHaveCount(0)
+  await input.press('ArrowUp')
+  expect(await preview.textContent()).toBe(source)
+  await input.press('Control+c')
+  await expect(preview).toBeEmpty()
+})
+
 test('live stack, history, editor isolation, clear and reset', async ({ page }) => {
   const input = page.locator('#expression')
   const stack = page.locator('#stack td')
