@@ -20,14 +20,6 @@ func filter@T f ptr@Predicate@T src ptr@Array@T dest ptr@Array@T : in
     end
 end
 
-func print xs ptr@Array@int64 : in
-    "[ " print
-    for xs Array.items x do
-        x print " " print
-    end
-    "]" print
-end
-
 var xs Array@int64
 var squares Array@int64
 var evens Array@int64
