@@ -45,7 +45,7 @@ def main() -> None:
                 count += 1
 
         (root / "io.nara").write_text(
-            'include "stdio.nara"\nargc println\ngetchar print\n"err" eprints\n7 exit\n'
+            'include "stdio.nara"\nargc println\ngetchar print\n"err" eprint\n7 exit\n'
         )
         result = execute(root, "io.nara", "two words", data=b"Z")
         assert (result.returncode, result.stdout, result.stderr) == (7, b"2\nZ", b"err"), result

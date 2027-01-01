@@ -147,8 +147,8 @@ STDOUT buffer count sys_write drop`
   expect((await execute(page, stdio + 'getchar print')).stdout).toBe('Z')
   await page.fill('#stdin', '')
   expect((await execute(page, stdio + 'var c char\n0 c 1 sys_read println')).stdout).toBe('0\n')
-  expect((await execute(page, stdio + `"abc" 0 'Z' at!! "abc" puts`)).stdout).toBe('Zbc\n')
-  expect((await execute(page, stdio + '"abc" puts')).stdout).toBe('abc\n')
+  expect((await execute(page, stdio + `"abc" 0 'Z' at!! "abc" println`)).stdout).toBe('Zbc\n')
+  expect((await execute(page, stdio + '"abc" println')).stdout).toBe('abc\n')
   expect((await execute(page, 'include "https://example.invalid/private.nara"', 1)).stderr).toContain('include file not found')
   expect(requests.every(url => url.startsWith(baseURL!) &&
     /^(index\.html|assets\/[\w-]+\.(js|css)|nara\.wasm|std\/(?:\w+\/)*\w+\.nara)?$/.test(url.slice(baseURL!.length)))).toBe(true)
@@ -251,7 +251,7 @@ test('compiler diagnostics, Wasm traps and isolated program streams', async ({ p
   await expect(compilation).toHaveText(duration)
   await expect(execution).toHaveText(duration)
 
-  const program = stdio + 'argc println argv ?? println "main.nara" fopenr println getchar print "err" eprints 7 exit'
+  const program = stdio + 'argc println argv ?? println "main.nara" fopenr println getchar print "err" eprint 7 exit'
   await page.fill('#stdin', 'Z')
   expect(await execute(page, program, 7)).toEqual({ stdout: '1\nmain.nara\n-9\nZ', stderr: 'err' })
   await page.fill('#stdin', 'Q')
@@ -296,7 +296,7 @@ test('diagnostics, partial writes, UTF-8, inert markup and exit status', async (
   expect(fault.stdout).toBe('42\n')
   expect(fault.stderr).toContain('division by zero')
   const html = '<img src=x onerror=alert(1)>'
-  const program = stdio + `195 char print 169 char print "${html}" print "err" eprints 7 exit`
+  const program = stdio + `195 char print 169 char print "${html}" print "err" eprint 7 exit`
   expect(await execute(page, program, 7)).toEqual({ stdout: 'é' + html, stderr: 'err' })
   await expect(page.locator('#console img')).toHaveCount(0)
   expect((await execute(page, stdio + 'time 0 > println sys_fork println "file" fopenr println 35 0 0 __syscall2__ println')).stdout)
@@ -385,7 +385,7 @@ test('execution and startup deadlines', async ({ page }) => {
 })
 
 test('combined output cap and UTF-8 input limits', async ({ page }) => {
-  await edit(page, stdio + 'declare buf char 65536\n"abc" eprints while 1 do 1 buf 65536 sys_write drop end')
+  await edit(page, stdio + 'declare buf char 65536\n"abc" eprint while 1 do 1 buf 65536 sys_write drop end')
   await page.click('#run')
   await expect(page.locator('#detail')).toContainText('1 MiB', { timeout: 8000 })
   expect(await page.locator('#stderr').textContent()).toBe('abc')

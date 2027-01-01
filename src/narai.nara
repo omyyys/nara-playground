@@ -11,7 +11,7 @@ func guest_fd? int64 : bool in STDOUT = end
 func guest_syscall number int64 args ptr@int64 arity int64 : int64 in
     if number SYS_READ = then 0 EBADF - return end
     if number SYS_EXIT = arity 1 = && then
-        "narai: guest exited with status " eprints args ?? prelude::WAIT_EXIT_MASK & eprint_int "" eputs
+        "narai: guest exited with status " eprint args ?? prelude::WAIT_EXIT_MASK & eprintln
     end
     number args arity web_syscall
 end

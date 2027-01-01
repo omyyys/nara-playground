@@ -11,15 +11,15 @@ include "extras/linalg.nara"
 "det(A) = " print A Matrix.det println
 
 "\nA * A =" println
-A A Matrix.mul_new Matrix.println
+A A Matrix.mul_new println
 
 "\nInverse of A =" println
-A Matrix.inverse_new Matrix.println
+A Matrix.inverse_new println
 
 "\nSolution of A * x = b:" println
-A b Matrix.solve_new Matrix.println
+A b Matrix.solve_new println
 
 "\nEigenvalues of A:" println
 A Matrix.eig_new let values vectors
 
-values Matrix.println
+values println
