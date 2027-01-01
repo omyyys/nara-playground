@@ -27,7 +27,7 @@ func escape_steps c ptr@Complex : int64 in
 end
 
 func shade steps int64 : char in
-    SHADES steps SHADES strlen 1 - * MAX_STEPS / char??
+    SHADES steps SHADES strlen 1 - * MAX_STEPS / at??
 end
 
 var c Complex

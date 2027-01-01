@@ -3,13 +3,13 @@ include "malloc.nara"
 
 declare slots ptr@any 2
 
-2 8 calloc let p
-slots 1 p ptr$$
-slots 1 ptr?? ptr@int64 ?? print
+2 sizeof@int64 calloc let p
+slots 1 p at!!
+slots 1 at?? ptr@int64 ?? print
 
-p ptr@int64 1 91 int64$$
-p 40 realloc let q
-q ptr@int64 1 int64?? print
+p ptr@int64 1 91 at!!
+p 5 sizeof@int64 * realloc let q
+q ptr@int64 1 at?? print
 q free
 
 32 malloc let r

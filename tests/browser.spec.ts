@@ -132,7 +132,7 @@ STDOUT buffer count sys_write drop`
   expect((await execute(page, stdio + 'getchar putchar')).stdout).toBe('Z')
   await page.fill('#stdin', '')
   expect((await execute(page, stdio + 'var c char\n0 c 1 sys_read print')).stdout).toBe('0\n')
-  expect((await execute(page, stdio + `"abc" 0 'Z' char$$ "abc" puts`)).stdout).toBe('Zbc\n')
+  expect((await execute(page, stdio + `"abc" 0 'Z' at!! "abc" puts`)).stdout).toBe('Zbc\n')
   expect((await execute(page, stdio + '"abc" puts')).stdout).toBe('abc\n')
   expect((await execute(page, 'include "https://example.invalid/private.nara"', 1)).stderr).toContain('include file not found')
   expect(requests.every(url => url.startsWith(baseURL!) &&
