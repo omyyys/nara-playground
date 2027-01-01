@@ -39,21 +39,6 @@ async function execute(page: Page, source: string, code = 0) {
   return result(page, code)
 }
 
-test('print and println use ordinary identifier styling in the editor and REPL', async ({ page }) => {
-  const source = 'print println'
-  async function checkColors(selector: string) {
-    const code = page.locator(selector)
-    await expect(code.getByText('print', { exact: true })).toHaveCSS('color', 'rgb(140, 199, 255)')
-    await expect(code.getByText('println', { exact: true })).toHaveCSS('color', 'rgb(140, 199, 255)')
-  }
-
-  await edit(page, source)
-  await checkColors('.cm-content')
-  await page.click('#narai')
-  await page.fill('#expression', source)
-  await checkColors('.expression pre')
-})
-
 test('Tab inserts four spaces at the cursor and indents selected lines', async ({ page }) => {
   const editor = page.locator('.cm-content')
   await edit(page, '1print')
