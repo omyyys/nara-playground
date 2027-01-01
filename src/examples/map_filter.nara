@@ -20,12 +20,12 @@ func filter@T f ptr@Predicate@T src ptr@Array@T dest ptr@Array@T : in
     end
 end
 
-func print_ints xs ptr@Array@int64 : in
+func print xs ptr@Array@int64 : in
     "[ " print
     for xs Array.items x do
         x print " " print
     end
-    "]" println
+    "]" print
 end
 
 var xs Array@int64
@@ -38,8 +38,8 @@ xs [ 1 2 3 4 5 ] Array.append
 Mapper.square xs squares map
 Predicate.even? squares evens filter
 
-"numbers: " print xs print_ints
-"squares: " print squares print_ints
-"even squares: " print evens print_ints
+"numbers: " print xs println
+"squares: " print squares println
+"even squares: " print evens println
 
 xs Array.free squares Array.free evens Array.free
