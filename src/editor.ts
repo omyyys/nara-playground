@@ -21,7 +21,7 @@ function splitName(stream: StringStream, state: State, style: string) {
   return namePart(stream, state)
 }
 
-// Keep in step with nara/editor/nara.vim.
+// Follow nara/editor/nara.vim, except that print and println use ordinary identifier styling.
 const nara = StreamLanguage.define<State>({
   startState: () => ({ quote: '', nameEnd: 0, nameStyle: '' }),
   token(stream, state) {
@@ -52,7 +52,8 @@ const nara = StreamLanguage.define<State>({
       const word = stream.current()
       if (/^(include|define|const|namespace|private|func|functype|typealias|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
       if (/^(u?int(8|16|32|64)|float64|char|ptr|string|bool|any)$|^(ptr@|sizeof@)/.test(word)) return splitName(stream, state, 'typeName')
-      if (word.startsWith('__builtin_') || /^(dup|drop|swap|over|reach|print|argc|argv|envp|__syscall[0-6]__)$/.test(word)) return 'name.standard'
+      if (word.startsWith('__builtin_') || /^(dup|drop|swap|over|reach|argc|argv|envp|__syscall[0-6]__)$/.test(word)) return 'name.standard'
+      if (/^(prints|puts|fprints|fputs|eprints|eputs|putc|putchar|printi64|puti64|printu64|printuf64|printf64|putf64|printptr|putptr)$/.test(word)) return 'name.standard'
       if (/^(true|false|NULL|STDIN|STDOUT|STDERR|SYS_[A-Z0-9_]+)$/.test(word)) return 'atom'
       if (/^([bc][+*/-]|c\*s)$/.test(word)) return 'operator'
       return splitName(stream, state, 'variableName')

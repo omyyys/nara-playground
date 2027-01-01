@@ -1,3 +1,5 @@
+include "stdio.nara"
+
 func factorial n int64 : int64 in
     if n 2 < then
         1 return
@@ -5,4 +7,4 @@ func factorial n int64 : int64 in
     n 1 - factorial n *
 end
 
-10 factorial print
+10 factorial println

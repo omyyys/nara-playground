@@ -12,14 +12,15 @@ Compilation and execution each have a 5-second limit. Each run or REPL submissio
 
 ## Try narai
 
-Select **narai** and press **Enter** after each expression. Watch the **Stack** pane as the first line pushes two integers, the second replaces them with their sum, and the third prints the result and empties the stack.
-
 ```text
+narai> include "stdio.nara"
 narai> 10 20
 narai> +
-narai> print
+narai> println
 30
 ```
+
+Watch the **Stack** pane as `10 20` pushes two integers, `+` replaces them with their sum, and `println` prints the result and empties the stack.
 
 The stack, bindings, definitions and memory carry over between submissions, even when you switch modes. If a submission fails or you press **Stop**, the previous state stays intact. Reloading the page ends the session.
 
@@ -27,7 +28,7 @@ The stack, bindings, definitions and memory carry over between submissions, even
 - Try `:type EXPR` to check stack types without running an expression, `:info NAME` to inspect a definition, or `:help` to list commands.
 - **Clear** erases the transcript. The `:clear` command empties the stack while keeping definitions. **Reset** starts a fresh session.
 
-The prompt reserves stdin. You can include standard library modules with `include "stdio.nara"`. The browser REPL has no `:load` or `:reload` commands.
+The prompt reserves stdin. The browser REPL has no `:load` or `:reload` commands.
 
 ## Develop
 

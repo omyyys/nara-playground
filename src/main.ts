@@ -16,7 +16,7 @@ func square int64 : int64 in
     dup *
 end
 
-5 square puti64`
+5 square println`
 
 const examples = {
   Square: square,

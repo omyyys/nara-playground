@@ -8,18 +8,18 @@ include "extras/linalg.nara"
 
 [ 21.0 24.0 31.0 34.0 ] 4 1 Matrix.from_array let b
 
-"det(A) = " prints A Matrix.det putf64
+"det(A) = " print A Matrix.det println
 
-"\nA * A =" puts
-A A Matrix.mul_new Matrix.put
+"\nA * A =" println
+A A Matrix.mul_new Matrix.println
 
-"\nInverse of A =" puts
-A Matrix.inverse_new Matrix.put
+"\nInverse of A =" println
+A Matrix.inverse_new Matrix.println
 
-"\nSolution of A * x = b:" puts
-A b Matrix.solve_new Matrix.put
+"\nSolution of A * x = b:" println
+A b Matrix.solve_new Matrix.println
 
-"\nEigenvalues of A:" puts
+"\nEigenvalues of A:" println
 A Matrix.eig_new let values vectors
 
-values Matrix.put
+values Matrix.println

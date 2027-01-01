@@ -16,5 +16,5 @@ var box Rectangle
 box Rectangle.width 6 !!
 box Rectangle.height 7 !!
 
-"Area = " prints box Rectangle.area print
-"Bytes = " prints sizeof@Rectangle print
+"Area = " print box Rectangle.area println
+"Bytes = " print sizeof@Rectangle println

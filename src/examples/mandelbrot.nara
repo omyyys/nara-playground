@@ -38,8 +38,8 @@ for 0 HEIGHT row do
         TOP VIEW_HEIGHT row float64 * HEIGHT 1 - float64 / +
         c Complex.set
 
-        c escape_steps shade putchar
+        c escape_steps shade print
     end
 
-    '\n' putchar
+    '\n' print
 end

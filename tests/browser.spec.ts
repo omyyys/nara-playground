@@ -39,6 +39,21 @@ async function execute(page: Page, source: string, code = 0) {
   return result(page, code)
 }
 
+test('print and println use ordinary identifier styling in the editor and REPL', async ({ page }) => {
+  const source = 'print println'
+  async function checkColors(selector: string) {
+    const code = page.locator(selector)
+    await expect(code.getByText('print', { exact: true })).toHaveCSS('color', 'rgb(140, 199, 255)')
+    await expect(code.getByText('println', { exact: true })).toHaveCSS('color', 'rgb(140, 199, 255)')
+  }
+
+  await edit(page, source)
+  await checkColors('.cm-content')
+  await page.click('#narai')
+  await page.fill('#expression', source)
+  await checkColors('.expression pre')
+})
+
 test('Tab inserts four spaces at the cursor and indents selected lines', async ({ page }) => {
   const editor = page.locator('.cm-content')
   await edit(page, '1print')
@@ -66,7 +81,7 @@ test('example name tracks selection, saved drafts and edits', async ({ page }) =
   await expect(active).toHaveText('Heap memory')
   await page.reload()
   await expect(active).toHaveText('Heap memory')
-  await edit(page, '1234 print')
+  await edit(page, stdio + '1234 println')
   await expect(active).toHaveText('Custom')
   await page.reload()
   await expect(active).toHaveText('Custom')
@@ -129,9 +144,9 @@ STDOUT buffer count sys_write drop`
   await page.fill('#stdin', 'secret input é')
   expect((await execute(page, echo)).stdout).toBe('secret input é')
   await page.fill('#stdin', 'Z')
-  expect((await execute(page, stdio + 'getchar putchar')).stdout).toBe('Z')
+  expect((await execute(page, stdio + 'getchar print')).stdout).toBe('Z')
   await page.fill('#stdin', '')
-  expect((await execute(page, stdio + 'var c char\n0 c 1 sys_read print')).stdout).toBe('0\n')
+  expect((await execute(page, stdio + 'var c char\n0 c 1 sys_read println')).stdout).toBe('0\n')
   expect((await execute(page, stdio + `"abc" 0 'Z' at!! "abc" puts`)).stdout).toBe('Zbc\n')
   expect((await execute(page, stdio + '"abc" puts')).stdout).toBe('abc\n')
   expect((await execute(page, 'include "https://example.invalid/private.nara"', 1)).stderr).toContain('include file not found')
@@ -204,7 +219,7 @@ test('compiler runs Wasm with separate timings and switches back to the interpre
   await expect(execution).toHaveText(duration)
 
   // This loop exceeds the interpreter's 10 million step budget.
-  expect((await execute(page, '0 while dup 3000000 < do 1 + end print')).stdout).toBe('3000000\n')
+  expect((await execute(page, stdio + '0 while dup 3000000 < do 1 + end println')).stdout).toBe('3000000\n')
   await page.selectOption('#examples', { label: 'Linear algebra' })
   await page.click('#run')
   expect((await result(page)).stdout).toContain('det(A) = 165.0000000000')
@@ -223,24 +238,24 @@ test('compiler diagnostics, Wasm traps and isolated program streams', async ({ p
   await page.click('#compiler')
   const compilation = page.getByRole('timer', { name: 'Compilation time' })
   const execution = page.getByRole('timer', { name: 'Execution time' })
-  const invalid = await execute(page, '42 print 3 +', 1)
+  const invalid = await execute(page, stdio + '42 println 3 +', 1)
   expect(invalid.stdout).toBe('')
-  expect(invalid.stderr).toContain('main.nara:1:12: type error:')
+  expect(invalid.stderr).toContain('main.nara:2:14: type error:')
   await expect(compilation).toHaveText(duration)
   await expect(execution).toHaveText('—')
 
-  await edit(page, '42 print 1 0 / print')
+  await edit(page, stdio + '42 println 1 0 / println')
   await page.click('#run')
   await expect(page.locator('#detail')).toContainText('WebAssembly trap')
   await expect(page.locator('#stdout')).toHaveText('42')
   await expect(compilation).toHaveText(duration)
   await expect(execution).toHaveText(duration)
 
-  const program = stdio + 'argc print argv ?? puts "main.nara" fopenr print getchar putchar "err" eprints 7 exit'
+  const program = stdio + 'argc println argv ?? println "main.nara" fopenr println getchar print "err" eprints 7 exit'
   await page.fill('#stdin', 'Z')
   expect(await execute(page, program, 7)).toEqual({ stdout: '1\nmain.nara\n-9\nZ', stderr: 'err' })
   await page.fill('#stdin', 'Q')
-  expect((await execute(page, stdio + 'getchar putchar')).stdout).toBe('Q')
+  expect((await execute(page, stdio + 'getchar print')).stdout).toBe('Q')
 })
 
 for (const [mode, group] of [
@@ -277,14 +292,14 @@ for (const [mode, group] of [
 
 test('diagnostics, partial writes, UTF-8, inert markup and exit status', async ({ page }) => {
   expect((await execute(page, 'if 1 then', 1)).stderr).toContain('error:')
-  const fault = await execute(page, '42 print 1 0 /', 1)
+  const fault = await execute(page, stdio + '42 println 1 0 /', 1)
   expect(fault.stdout).toBe('42\n')
   expect(fault.stderr).toContain('division by zero')
   const html = '<img src=x onerror=alert(1)>'
-  const program = stdio + `195 char putchar 169 char putchar "${html}" prints "err" eprints 7 exit`
+  const program = stdio + `195 char print 169 char print "${html}" print "err" eprints 7 exit`
   expect(await execute(page, program, 7)).toEqual({ stdout: 'é' + html, stderr: 'err' })
   await expect(page.locator('#console img')).toHaveCount(0)
-  expect((await execute(page, stdio + 'time 0 > print sys_fork print "file" fopenr print 35 0 0 __syscall2__ print')).stdout)
+  expect((await execute(page, stdio + 'time 0 > println sys_fork println "file" fopenr println 35 0 0 __syscall2__ println')).stdout)
     .toBe('1\n-38\n-38\n-38\n')
 })
 
@@ -311,7 +326,7 @@ test('Stop during compilation leaves execution time empty and allows a fresh run
 
 test('Stop during Wasm execution preserves compilation time and allows a fresh run', async ({ page }) => {
   await page.click('#compiler')
-  await edit(page, '123 print while 1 do end')
+  await edit(page, stdio + '123 println while 1 do end')
   await page.click('#run')
   await expect(page.locator('#stdout')).toHaveText('123')
   await expect(page.locator('#interpreter')).toBeDisabled()
@@ -324,7 +339,7 @@ test('Stop during Wasm execution preserves compilation time and allows a fresh r
   await expect(page.locator('#elapsed')).toHaveText(duration)
   await page.click('#clear')
   await expect(page.getByRole('timer')).toHaveText(['—', '—'])
-  expect((await execute(page, '9 print')).stdout).toBe('9\n')
+  expect((await execute(page, stdio + '9 println')).stdout).toBe('9\n')
 })
 
 test('execution timer ticks while running, freezes on Stop and resets on Clear', async ({ page }) => {
@@ -366,7 +381,7 @@ test('execution and startup deadlines', async ({ page }) => {
   await page.click('#run')
   await expect(page.locator('#detail')).toContainText('Execution timed out')
   await expect(page.getByRole('timer')).toHaveText(/\d+\.\d+ ms/)
-  expect((await execute(page, '1 print')).stdout).toBe('1\n')
+  expect((await execute(page, stdio + '1 println')).stdout).toBe('1\n')
 })
 
 test('combined output cap and UTF-8 input limits', async ({ page }) => {
@@ -379,7 +394,7 @@ test('combined output cap and UTF-8 input limits', async ({ page }) => {
   await edit(page, ';' + large)
   await page.click('#run')
   await expect(page.locator('#detail')).toContainText('Source exceeds 256 KiB')
-  await edit(page, '3 print')
+  await edit(page, stdio + '3 println')
   await page.fill('#stdin', large)
   await page.click('#run')
   await expect(page.locator('#detail')).toContainText('Stdin exceeds 256 KiB')
@@ -401,10 +416,10 @@ test('layout and draft restoration without execution', async ({ page }) => {
   const bounds = async (selector: string) => (await page.locator(selector).boundingBox())!
   expect((await bounds('.output')).x).toBeGreaterThan((await bounds('.source')).width)
   expect((await bounds('.cm-activeLineGutter')).y).toBe((await bounds('.cm-activeLine')).y)
-  await edit(page, '1234 print')
+  await edit(page, stdio + '1234 println')
   await page.setViewportSize({ width: 375, height: 812 })
   await page.reload()
-  await expect(page.locator('.cm-content')).toHaveText('1234 print')
+  await expect(page.locator('.cm-line')).toHaveText(['include "stdio.nara"', '1234 println'])
   await expect(page.locator('#status')).toHaveText('Ready')
   expect(page.workers()).toHaveLength(0)
   const source = await bounds('.source')

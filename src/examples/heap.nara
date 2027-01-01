@@ -5,13 +5,13 @@ declare slots ptr@any 2
 
 2 sizeof@int64 calloc let p
 slots 1 p at!!
-slots 1 at?? ptr@int64 ?? print
+slots 1 at?? ptr@int64 ?? println
 
 p ptr@int64 1 91 at!!
 p 5 sizeof@int64 * realloc let q
-q ptr@int64 1 at?? print
+q ptr@int64 1 at?? println
 q free
 
 32 malloc let r
-r q = print
+r q = println
 r free
