@@ -1,6 +1,3 @@
-define LIMIT 65536
-define SOURCE_LIMIT 1048576
-
 include "frontend.nara"
 include "linux_runtime.nara"
 include "codegen.nara"

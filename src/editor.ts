@@ -43,18 +43,18 @@ const nara = StreamLanguage.define<State>({
       return 'string'
     }
     if (stream.match(/^-?0x[\da-fA-F]+|^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/)) return 'number'
-    if (stream.match(/^b(?:!=|[<>]=?|=)/)) return 'operator'
     // Nara permits punctuation inside words, including prelude names like at??, and :: between names.
     if (stream.match(/^[\p{L}_](?:[\p{L}\p{N}_&?!$()@.+*/-]|::(?=[\p{L}_]))*/u)) {
+      stream.match(/^(?:<(?!<)|>(?!>))=?|^=/)
       // Type arguments, as in Array@int64, are read as a separate token.
       const args = /^(ptr|sizeof)@/.test(stream.current()) ? -1 : stream.current().indexOf('@')
       if (args > 0) stream.backUp(stream.current().length - args)
       const word = stream.current()
-      if (/^(include|define|const|namespace|private|func|functype|typealias|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
+      if (/^(include|const|namespace|private|func|functype|typealias|struct|return|in|end|let|var|if|then|elif|else|while|for|do|break|continue|declare)$/.test(word)) return 'keyword'
       if (/^(u?int(8|16|32|64)|float64|char|ptr|string|bool|any)$|^(ptr@|sizeof@)/.test(word)) return splitName(stream, state, 'typeName')
       if (word.startsWith('__builtin_') || /^(dup|drop|swap|over|reach|argc|argv|envp|__syscall[0-6]__)$/.test(word)) return 'name.standard'
       if (/^(true|false|NULL|STDIN|STDOUT|STDERR|SYS_[A-Z0-9_]+)$/.test(word)) return 'atom'
-      if (/^([bc][+*/-]|c\*s)$/.test(word)) return 'operator'
+      if (/^([bcd][+*/-]|c\*s|[bd](?:!=|[<>]=?|=))$/.test(word)) return 'operator'
       return splitName(stream, state, 'variableName')
     }
     if (stream.match(/^@[\p{L}_][\p{L}\p{N}_&?!$()+*/@:-]*/u)) return splitName(stream, state, 'typeName')
